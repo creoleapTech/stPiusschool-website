@@ -25,9 +25,9 @@ export default function Navigation() {
   const navItems = [
     { label: "Home", to: "/", cmsKey: "nav:home:label" },
     { label: "About", to: "/about", hasSubmenu: true, cmsKey: "nav:about:label" },
-    { label: "Admissions", to: "https://creativesaints.com/st-pius-x-high-school/login", isExternal: true, cmsKey: "nav:admissions:label" },
     { label: "Academics", to: "/academics", cmsKey: "nav:academics:label" },
     { label: "Facilities", to: "/facilities", cmsKey: "nav:facilities:label" },
+    { label: "2026 - 27 Highlights", to: "/highlights", cmsKey: "nav:highlights:label" },
     { label: "Gallery", to: "/gallery", cmsKey: "nav:gallery:label" },
     { label: "Contact", to: "/contact", cmsKey: "nav:contact:label" },
   ]
@@ -45,14 +45,14 @@ export default function Navigation() {
           </div>
 
           {/* Desktop Navigation */}
-          <div className="hidden md:block">
+          <div className="max-lg:hidden ">
             <div className="ml-10 flex items-baseline space-x-4">
               {navItems.map((item) => (
                 <div key={item.label} className="relative group">
                   {item.hasSubmenu ? (
                     <>
                       <button
-                        className="px-3 py-2 rounded-md text-lg font-medium text-foreground hover:text-primary hover:bg-primary/5 transition-colors flex items-center gap-1"
+                        className="px-3 py-2 text-nowrap rounded-md text-lg font-medium text-foreground hover:text-primary hover:bg-primary/5 transition-colors flex items-center gap-1"
                         onMouseEnter={() => setAboutDropdownOpen(true)}
                         onMouseLeave={() => setAboutDropdownOpen(false)}
                         data-cms={item.cmsKey}
@@ -98,7 +98,7 @@ export default function Navigation() {
                       {...(item.isExternal
                         ? { target: "_blank", rel: "noopener noreferrer" }
                         : {})}
-                      className="px-3 py-2 rounded-md text-lg font-medium text-foreground hover:text-primary hover:bg-primary/5 transition-colors"
+                      className="px-3 text-nowrap py-2 rounded-md text-lg font-medium text-foreground hover:text-primary hover:bg-primary/5 transition-colors"
                       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
                       data-cms={item.cmsKey}
                     >
@@ -111,8 +111,8 @@ export default function Navigation() {
           </div>
 
           {/* CTA Button */}
-          <div className="hidden md:block">
-            <button className="px-4 lg:px-6 py-2 bg-gradient-to-r from-blue-600 to-cyan-500 text-white rounded-full hover:shadow-lg transition-shadow font-semibold text-xs sm:text-sm lg:text-lg whitespace-nowrap">
+          <div className="hidden md:block ">
+            <button className="px-4 md:px-6 py-2 bg-gradient-to-r from-blue-600 to-cyan-500 text-white rounded-full hover:shadow-lg transition-shadow font-semibold  text-lg lg:text-lg whitespace-nowrap">
               <Link to="/contact">
                 <span data-cms="st-pius-hero:cta_text">Admissions Open for 2026-2027</span>
               </Link>
@@ -120,7 +120,7 @@ export default function Navigation() {
           </div>
 
           {/* Mobile menu button */}
-          <div className="md:hidden">
+          <div className="min-lg:hidden">
             <button
               onClick={() => setIsOpen(!isOpen)}
               className="inline-flex items-center justify-center p-2 rounded-md text-primary"
@@ -140,7 +140,7 @@ export default function Navigation() {
                     <>
                       <button
                         onClick={() => setAboutDropdownOpen(!aboutDropdownOpen)}
-                        className="w-full text-left px-3 py-2 rounded-md text-lg font-medium text-foreground hover:text-primary hover:bg-primary/5 flex items-center justify-between"
+                        className="w-full text-left text-nowrap px-3 py-2 rounded-md text-lg font-medium text-foreground hover:text-primary hover:bg-primary/5 flex items-center justify-between"
                         data-cms={item.cmsKey}
                       >
                         {item.label}
