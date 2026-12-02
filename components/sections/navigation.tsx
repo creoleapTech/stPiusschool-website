@@ -26,6 +26,7 @@ export default function Navigation() {
     { label: "Home", to: "/", cmsKey: "nav:home:label" },
     { label: "About", to: "/about", hasSubmenu: true, cmsKey: "nav:about:label" },
     { label: "Academics", to: "/academics", cmsKey: "nav:academics:label" },
+    // { label: "Admissions", to: "https://creativesaints.com/st-pius-x-high-school/login", isExternal: true, cmsKey: "nav:admissions:label" },
     { label: "Facilities", to: "/facilities", cmsKey: "nav:facilities:label" },
     { label: "2026 - 27 Highlights", to: "/highlights", cmsKey: "nav:highlights:label" },
     { label: "Gallery", to: "/gallery", cmsKey: "nav:gallery:label" },
@@ -95,9 +96,9 @@ export default function Navigation() {
                   ) : (
                     <Link
                       to={item.to as any}
-                      {...(item.isExternal
-                        ? { target: "_blank", rel: "noopener noreferrer" }
-                        : {})}
+                      // {...(item.isExternal
+                      //   ? { target: "_blank", rel: "noopener noreferrer" }
+                      //   : {})}
                       className="px-3 text-nowrap py-2 rounded-md text-lg font-medium text-foreground hover:text-primary hover:bg-primary/5 transition-colors"
                       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
                       data-cms={item.cmsKey}
