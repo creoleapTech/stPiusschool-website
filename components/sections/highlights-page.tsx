@@ -1,8 +1,14 @@
+import { createFileRoute } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from "react"
 import { Calendar, Award, X, ChevronLeft, ChevronRight, Trophy } from "lucide-react"
-import { useCmsCollection, type CmsCollectionEntry } from "@/lib/useCmsCollection"
+import { useCmsCollection, type CmsCollectionEntry } from '../../lib/useCmsCollection'
+
+export const Route = createFileRoute('/highlights')({
+  component: HighlightsPage,
+})
 
 const ACADEMIC_YEAR = "2026-27"
+const FALLBACK_IMAGE = "https://schoolpress-cms.creoleaptech.workers.dev/api/assets/st-pius/culturals.jpg"
 
 /**
  * Default content. Replace image URLs with your real uploads.
@@ -29,6 +35,7 @@ const achievementItems = [
       "The under-16 football team won the district championship, beating 14 schools over three weekends and finishing the tournament unbeaten.",
     date: "September 2026",
     badge: "District Champions",
+    featured: "",
     image: "https://schoolpress-cms.creoleaptech.workers.dev/api/assets/st-pius/achievement-football.jpg",
   },
   {
@@ -39,6 +46,7 @@ const achievementItems = [
       "Six students from Std 8 and 9 earned medals at the national level, with two ranking in the top 50 across the country.",
     date: "December 2026",
     badge: "National Level",
+    featured: "",
     image: "https://schoolpress-cms.creoleaptech.workers.dev/api/assets/st-pius/achievement-olympiad.jpg",
   },
   {
@@ -49,6 +57,7 @@ const achievementItems = [
       "Our school choir took first place in the group song category, performing an original arrangement prepared by students and teachers together.",
     date: "November 2026",
     badge: "State Level",
+    featured: "",
     image: "https://schoolpress-cms.creoleaptech.workers.dev/api/assets/st-pius/achievement-music.jpg",
   },
   {
@@ -59,6 +68,7 @@ const achievementItems = [
       "The school was recognised for its waste segregation, rainwater harvesting and the 500-sapling plantation drive led by the eco club.",
     date: "January 2027",
     badge: "Certified",
+    featured: "",
     image: "https://schoolpress-cms.creoleaptech.workers.dev/api/assets/st-pius/achievement-green-campus.jpg",
   },
   {
@@ -69,6 +79,7 @@ const achievementItems = [
       "Three students won gold in the 100m, long jump and 4x100m relay, and qualified for the state athletics meet.",
     date: "October 2026",
     badge: "Regional Gold",
+    featured: "",
     image: "https://schoolpress-cms.creoleaptech.workers.dev/api/assets/st-pius/achievement-athletics.jpg",
   },
 ]
@@ -93,24 +104,24 @@ interface AchievementItem {
   image: string
 }
 
-export default function HighlightsPage() {
+function HighlightsPage() {
   const [activeCategory, setActiveCategory] = useState("all")
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null)
   const [showFloatingBar, setShowFloatingBar] = useState(false)
   const filterRef = useRef<HTMLDivElement>(null)
 
   const cmsItems = useCmsCollection<AchievementItem>(
-    "achievements",
+    'achievements',
     achievementItems as AchievementItem[],
     (entry: CmsCollectionEntry) => ({
       id: entry.id,
-      category: entry.data.category || "",
-      title: entry.data.title || "",
-      description: entry.data.description || "",
-      date: entry.data.date || "",
-      badge: entry.data.badge || "",
-      featured: entry.data.featured || "",
-      image: entry.data.image || "",
+      category: (entry.data.category || entry.data.category_id || '').trim().toLowerCase(),
+      title: entry.data.title || 'Untitled Achievement',
+      description: entry.data.description || '',
+      date: entry.data.date || '',
+      badge: entry.data.badge || '',
+      featured: entry.data.featured || '',
+      image: entry.data.image || FALLBACK_IMAGE,
     })
   )
 
@@ -120,7 +131,10 @@ export default function HighlightsPage() {
   cmsItems.forEach((item) => {
     if (item.category && !known.has(item.category)) {
       known.add(item.category)
-      allCategories.push({ id: item.category, label: item.category })
+      const formattedLabel = item.category
+        .replace(/[-_]/g, ' ')
+        .replace(/\b\w/g, (c) => c.toUpperCase())
+      allCategories.push({ id: item.category, label: formattedLabel })
     }
   })
 
@@ -129,7 +143,9 @@ export default function HighlightsPage() {
 
   // Featured achievement is only pulled out on the "All" view
   const featured =
-    activeCategory === "all" ? cmsItems.find((i) => String(i.featured) === "true") : undefined
+    activeCategory === "all"
+      ? cmsItems.find((i) => String(i.featured).trim().toLowerCase() === "true")
+      : undefined
   const gridItems = featured ? filteredItems.filter((i) => i.id !== featured.id) : filteredItems
 
   const openItem = (item: AchievementItem) => {
@@ -171,10 +187,10 @@ export default function HighlightsPage() {
   useEffect(() => {
     const node = filterRef.current
     if (!node) return
-    const observer = new IntersectionObserver(([entry]) => setShowFloatingBar(!entry.isIntersecting), {
-      threshold: 0,
-      rootMargin: "-80px 0px 0px 0px",
-    })
+    const observer = new IntersectionObserver(
+      ([entry]) => setShowFloatingBar(!entry.isIntersecting),
+      { threshold: 0, rootMargin: "-80px 0px 0px 0px" }
+    )
     observer.observe(node)
     return () => observer.disconnect()
   }, [])
@@ -233,29 +249,29 @@ export default function HighlightsPage() {
           <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-gradient-to-r from-cyan-500/20 to-blue-500/20 rounded-full" />
         </div>
         <div className="relative max-w-7xl mx-auto px-6 text-center">
-          <span
-            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 text-sm font-medium text-blue-100 mb-6"
-            data-cms="achievements:year"
-          >
+          {/* Icon stays outside the editable span so CMS edits never overwrite it */}
+          <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 text-sm font-medium text-blue-100 mb-6">
             <Trophy size={16} className="text-amber-300" />
-            Academic Year {ACADEMIC_YEAR}
+            <span data-cms="highlights:year" data-cms-label="Academic Year Badge">
+              {`Academic Year ${ACADEMIC_YEAR}`}
+            </span>
           </span>
           <h1 className="text-5xl sm:text-6xl md:text-7xl font-extrabold tracking-tight mb-5">
             <span
               className="bg-gradient-to-r from-blue-200 via-white to-cyan-200 bg-clip-text text-transparent"
-              data-cms="achievements:title"
+              data-cms="highlights:title"
+              data-cms-label="Hero Title"
             >
               Achievements & Highlights
             </span>
           </h1>
           <p
             className="text-xl md:text-2xl text-blue-200/90 max-w-4xl mx-auto font-light"
-            data-cms="achievements:subtitle"
+            data-cms="highlights:subtitle"
             data-cms-label="Hero Subtitle / Description"
           >
             Celebrating the wins, milestones and hard work of our students and teachers at St. Pius X High School
           </p>
-         
         </div>
       </section>
 
