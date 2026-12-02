@@ -211,7 +211,7 @@ export default function HighlightsPage() {
   )
 
   return (
-    <div className="min-h-screen bg-gray-50/70 relative" data-cms-page="achievements">
+    <div className="min-h-screen bg-gray-50/70 relative" data-cms-page="highlights">
       {/* Floating filter bar */}
       <div
         className={`fixed top-0 left-0 right-0 z-[90] transition-all duration-500 ease-out ${
