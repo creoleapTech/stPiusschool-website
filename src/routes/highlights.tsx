@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from "react"
 import { Calendar, Award, X, ChevronLeft, ChevronRight, Trophy } from "lucide-react"
-import { useCmsCollection, type CmsCollectionEntry } from '../../lib/useCmsCollection'
+import { useCmsCollection, resolveCmsAssetUrl, type CmsCollectionEntry } from '../../lib/useCmsCollection'
 
 export const Route = createFileRoute('/highlights')({
   component: HighlightsPage,
@@ -110,20 +110,23 @@ function HighlightsPage() {
   const [showFloatingBar, setShowFloatingBar] = useState(false)
   const filterRef = useRef<HTMLDivElement>(null)
 
-  const cmsItems = useCmsCollection<HighlightItem>(
+  const rawCmsItems = useCmsCollection<HighlightItem>(
     'highlights',
     highlightItems as HighlightItem[],
     (entry: CmsCollectionEntry) => ({
       id: entry.id,
       category: (entry.data.category || entry.data.category_id || '').trim().toLowerCase(),
-      title: entry.data.title || 'Untitled Highlight',
+      title: entry.data.title || entry.data.album || 'Untitled Highlight',
       description: entry.data.description || '',
       date: entry.data.date || '',
       badge: entry.data.badge || '',
       featured: entry.data.featured || '',
-      image: entry.data.image || FALLBACK_IMAGE,
+      image: resolveCmsAssetUrl(entry.data.image) || FALLBACK_IMAGE,
     })
   )
+
+  const cmsItems = rawCmsItems.length > 0 ? rawCmsItems : (highlightItems as HighlightItem[])
+  const usingFallback = rawCmsItems.length === 0
 
   // Add any category created in the CMS that isn't in the default list
   const allCategories = [...categories]
@@ -206,6 +209,8 @@ function HighlightsPage() {
             setActiveCategory(cat.id)
             setSelectedIndex(null)
           }}
+          data-cms={`highlights:category_${cat.id}:label`}
+          data-cms-label={`Category: ${cat.label}`}
           className={
             floating
               ? `shrink-0 snap-center whitespace-nowrap px-4 py-1.5 sm:px-5 sm:py-2 rounded-full text-xs sm:text-sm font-medium transition-all duration-300 ${
@@ -295,6 +300,8 @@ function HighlightsPage() {
                 <img
                   src={featured.image}
                   alt={featured.title}
+                  data-cms-src={usingFallback ? `highlights:item_${featured.id}:image` : undefined}
+                  data-cms-label={usingFallback ? `Featured Image (${featured.title})` : undefined}
                   className="relative z-10 w-full h-full object-contain transition-transform duration-700 group-hover:scale-105"
                 />
               </div>
@@ -302,17 +309,38 @@ function HighlightsPage() {
                 {featured.badge && (
                   <span className="inline-flex w-fit items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-sm font-semibold">
                     <Award size={15} />
-                    {featured.badge}
+                    <span
+                      data-cms={usingFallback ? `highlights:item_${featured.id}:badge` : undefined}
+                      data-cms-label={usingFallback ? `Featured Badge` : undefined}
+                    >
+                      {featured.badge}
+                    </span>
                   </span>
                 )}
-                <h2 className="text-3xl md:text-4xl font-bold text-slate-900 tracking-tight leading-tight">
+                <h2
+                  className="text-3xl md:text-4xl font-bold text-slate-900 tracking-tight leading-tight"
+                  data-cms={usingFallback ? `highlights:item_${featured.id}:title` : undefined}
+                  data-cms-label={usingFallback ? `Featured Title` : undefined}
+                >
                   {featured.title}
                 </h2>
-                <p className="text-base md:text-lg text-slate-600 leading-relaxed">{featured.description}</p>
+                <p
+                  className="text-base md:text-lg text-slate-600 leading-relaxed"
+                  data-cms={usingFallback ? `highlights:item_${featured.id}:description` : undefined}
+                  data-cms-type={usingFallback ? "textarea" : undefined}
+                  data-cms-label={usingFallback ? `Featured Description` : undefined}
+                >
+                  {featured.description}
+                </p>
                 {featured.date && (
                   <div className="flex items-center gap-1.5 text-sm text-slate-500">
                     <Calendar size={15} />
-                    <span>{featured.date}</span>
+                    <span
+                      data-cms={usingFallback ? `highlights:item_${featured.id}:date` : undefined}
+                      data-cms-label={usingFallback ? `Featured Date` : undefined}
+                    >
+                      {featured.date}
+                    </span>
                   </div>
                 )}
               </div>
@@ -332,22 +360,47 @@ function HighlightsPage() {
                   <img
                     src={item.image}
                     alt={item.title}
+                    data-cms-src={usingFallback ? `highlights:item_${item.id}:image` : undefined}
+                    data-cms-label={usingFallback ? `Highlight ${item.id} Image` : undefined}
                     className="relative z-10 w-full h-full object-contain transition-transform duration-700 group-hover:scale-105"
                   />
                   {item.badge && (
                     <span className="absolute top-3 left-3 z-20 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 text-indigo-800 text-xs font-semibold shadow">
                       <Award size={13} />
-                      {item.badge}
+                      <span
+                        data-cms={usingFallback ? `highlights:item_${item.id}:badge` : undefined}
+                        data-cms-label={usingFallback ? `Highlight ${item.id} Badge` : undefined}
+                      >
+                        {item.badge}
+                      </span>
                     </span>
                   )}
                 </div>
                 <div className="flex flex-col gap-2.5 p-5 sm:p-6 flex-1">
-                  <h3 className="text-xl font-bold text-slate-900 leading-snug">{item.title}</h3>
-                  <p className="text-slate-600 text-[15px] leading-relaxed line-clamp-3">{item.description}</p>
+                  <h3
+                    className="text-xl font-bold text-slate-900 leading-snug"
+                    data-cms={usingFallback ? `highlights:item_${item.id}:title` : undefined}
+                    data-cms-label={usingFallback ? `Highlight ${item.id} Title` : undefined}
+                  >
+                    {item.title}
+                  </h3>
+                  <p
+                    className="text-slate-600 text-[15px] leading-relaxed line-clamp-3"
+                    data-cms={usingFallback ? `highlights:item_${item.id}:description` : undefined}
+                    data-cms-type={usingFallback ? "textarea" : undefined}
+                    data-cms-label={usingFallback ? `Highlight ${item.id} Description` : undefined}
+                  >
+                    {item.description}
+                  </p>
                   {item.date && (
                     <div className="mt-auto pt-3 flex items-center gap-1.5 text-sm text-slate-500">
                       <Calendar size={14} />
-                      <span>{item.date}</span>
+                      <span
+                        data-cms={usingFallback ? `highlights:item_${item.id}:date` : undefined}
+                        data-cms-label={usingFallback ? `Highlight ${item.id} Date` : undefined}
+                      >
+                        {item.date}
+                      </span>
                     </div>
                   )}
                 </div>
